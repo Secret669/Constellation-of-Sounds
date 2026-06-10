@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Constellation of Sounds · Сузір'я Звуків</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+
+<!-- LOADER -->
+<div class="loader" id="loader">
+  <div class="orbit">
+    <svg viewBox="0 0 170 170">
+      <circle class="ring2" cx="85" cy="85" r="78"></circle>
+      <circle class="ring"  cx="85" cy="85" r="62"></circle>
+      <circle class="arc"   cx="85" cy="85" r="42"></circle>
+      <g><circle class="pl" cx="147" cy="85" r="2.6"></circle></g>
+    </svg>
+    <div class="core"></div>
+  </div>
+  <div class="ttl">Calibrating <em>the sky</em></div>
+  <div class="sub"><span class="pdot"></span><span>Mapping 31 stars across 5 constellations</span></div>
+  <div class="bar"></div>
+</div>
+
+<!-- SKY -->
+<canvas id="sky"></canvas>
+<div class="grain"></div>
+<div class="vignette"></div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brand fade-in">
+    <div class="mark"><span class="star"></span><span>An auditory cartography</span></div>
+    <h1>Constellation<span class="it">of</span>Sounds</h1>
+    <div class="uk">Сузір'я звуків</div>
+    <div class="sub">
+      <span>Vol. I</span><span class="dot"></span><span>2007 — 2026</span><span class="dot"></span><span>31 stars</span>
+    </div>
+  </div>
+  <div class="meta fade-in delay-1">
+    <span class="row"><b>31</b> Stars catalogued</span>
+    <span class="row"><b>5</b> Constellations mapped</span>
+    <span class="row"><b>05:14</b> Hours of memory</span>
+    <div class="div"></div>
+    <span class="row">Lat <b>49.84°</b>N · Lon <b>24.03°</b>E</span>
+    <span class="row">Lviv observatory</span>
+  </div>
+</div>
+
+<!-- MOBILE BURGER — opens constellation index panel -->
+<button class="burger" id="burgerBtn" aria-label="Список сузір'їв">
+  <span></span><span></span><span></span>
+</button>
+
+<!-- HINT -->
+<div class="hint" id="hint">
+  <div class="line"></div>
+  <div class="arrow">Look up</div>
+  <h2>Кожна зірка — пісня.</h2>
+  <div class="lead">Кожне сузір'я — окремий настрій. Натисніть на зірку, щоб почути її і прочитати спогад.</div>
+  <p class="keys">
+    <span><span class="k">drag</span>pan</span>
+    <span><span class="k">scroll</span>zoom</span>
+    <span><span class="k">click</span>listen</span>
+  </p>
+</div>
+
+<!-- Backdrop for mobile drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+<!-- CONSTELLATION INDEX (left panel / mobile drawer) -->
+<div class="index fade-in delay-3" id="index">
+  <div class="heading">Constellations · v.I</div>
+  <ul id="indexList"></ul>
+</div>
+
+<!-- CONSTELLATION HOVER LABEL -->
+<div class="const-label" id="constLabel"></div>
+
+<!-- STAR TOOLTIP -->
+<div class="star-tip" id="starTip">
+  <div class="ttl"  id="tipTtl">—</div>
+  <div class="meta" id="tipMeta">—</div>
+</div>
+
+<!-- TOOLS -->
+<div class="tools fade-in delay-2">
+  <div class="tool on" id="toggleConst"><span class="dot"></span><span>Show constellations</span></div>
+  <div class="tool on" id="toggleNebula"><span class="dot"></span><span>Nebula</span></div>
+  <div class="tool"    id="recenter"><span class="dot" style="background:var(--gold-warm);box-shadow:0 0 10px var(--gold-warm);"></span><span>Re-center sky</span></div>
+</div>
+
+<!-- COMPASS -->
+<div class="compass fade-in delay-4" id="compass">
+  <svg viewBox="0 0 100 100">
+    <circle class="ring ring-out" cx="50" cy="50" r="48"></circle>
+    <circle class="ring" cx="50" cy="50" r="40"></circle>
+    <circle class="ring" cx="50" cy="50" r="30"></circle>
+    <line class="tick" x1="50" y1="2"  x2="50" y2="9"></line>
+    <line class="tick" x1="50" y1="91" x2="50" y2="98"></line>
+    <line class="tick" x1="2"  y1="50" x2="9"  y2="50"></line>
+    <line class="tick" x1="91" y1="50" x2="98" y2="50"></line>
+    <line class="tick-min" x1="25" y1="50" x2="29" y2="50" transform="rotate(45 50 50)"></line>
+    <line class="tick-min" x1="25" y1="50" x2="29" y2="50" transform="rotate(135 50 50)"></line>
+    <line class="tick-min" x1="25" y1="50" x2="29" y2="50" transform="rotate(225 50 50)"></line>
+    <line class="tick-min" x1="25" y1="50" x2="29" y2="50" transform="rotate(315 50 50)"></line>
+    <g id="needle" transform="rotate(0 50 50)">
+      <polygon class="arrow"   points="50,12 47,50 50,46 53,50"></polygon>
+      <polygon class="arrow-s" points="50,88 47,50 50,54 53,50"></polygon>
+      <circle cx="50" cy="50" r="2" fill="#fff"></circle>
+    </g>
+    <text class="label n" x="50" y="3"   text-anchor="middle" dy="-1">N</text>
+    <text class="label"   x="50" y="100" text-anchor="middle" dy="-1">S</text>
+    <text class="label"   x="2"  y="52"  text-anchor="start">W</text>
+    <text class="label"   x="98" y="52"  text-anchor="end">E</text>
+  </svg>
+</div>
+
+<!-- LEGEND -->
+<div class="legend fade-in delay-5">
+  <h4>Star types</h4>
+  <div class="row"><span class="sw gold"></span><span>Радість / Золото</span></div>
+  <div class="row"><span class="sw blue"></span><span>Втрата / Меланхолія</span></div>
+  <div class="row"><span class="sw pink"></span><span>Кохання / Ніжність</span></div>
+  <div class="row"><span class="sw white"></span><span>Мовчання / Вічність</span></div>
+</div>
+
+<!-- MEMORY CARD -->
+<div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+  <button class="close" id="closeCard" aria-label="Закрити">✕</button>
+  <div class="const-tag" id="cardConst">Constellation</div>
+  <h2 id="cardTitle">—</h2>
+  <div class="artist"><b id="cardArtist">—</b> · <span id="cardYear">—</span></div>
+  <div class="divider"></div>
+  <div class="memory" id="cardMemory">—</div>
+  <div class="footer">
+    <span id="cardCoord">α 12h 24m · δ +48°</span>
+    <span class="play-pill"><span class="pulse"></span><span>Now playing</span></span>
+  </div>
+</div>
+
+<!-- PLAYER BAR -->
+<div class="player">
+  <button class="play-btn" id="playBtn" aria-label="Play / pause">
+    <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor">
+      <polygon points="6,4 20,12 6,20"></polygon>
+    </svg>
+  </button>
+  <div class="info">
+    <div class="label">Now playing</div>
+    <div class="title empty" id="playerTitle">Select a star</div>
+    <div class="sub" id="playerSub">— · —</div>
+  </div>
+  <div class="wave-wrap" id="waveWrap" aria-label="Waveform">
+    <canvas class="wave" id="wave"></canvas>
+  </div>
+  <div class="time"><span class="now" id="tNow">0:00</span>&nbsp;/&nbsp;<span id="tDur">3:42</span></div>
+</div>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor" id="cursor" aria-hidden="true">
+  <svg viewBox="0 0 28 28">
+    <g class="cross">
+      <line x1="14" y1="0"  x2="14" y2="28"></line>
+      <line x1="0"  y1="14" x2="28" y2="14"></line>
+    </g>
+    <circle class="outer" cx="14" cy="14" r="11"></circle>
+    <circle class="inner" cx="14" cy="14" r="2"></circle>
+  </svg>
+</div>
+
+<!-- YouTube IFrame player — must be in viewport for mobile autoplay -->
+<div id="ytPlayer" style="position:fixed;bottom:0;right:0;width:1px;height:1px;opacity:0.01;pointer-events:none;" aria-hidden="true"></div>
+
+<!-- Scripts — load order is critical -->
+<script src="scripts/data.js"></script>
+<script src="scripts/sky.js"></script>
+<script src="scripts/cursor.js"></script>
+<script src="scripts/audio.js"></script>
+<script src="scripts/card.js"></script>
+<script src="scripts/interactions.js"></script>
+<script src="scripts/main.js"></script>
+
+</body>
+</html>
